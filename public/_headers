@@ -24,6 +24,8 @@
   Cache-Control: public, max-age=86400
 /site/qr-*
   Cache-Control: public, max-age=86400
+/site/ar-demo.jpg
+  Cache-Control: public, max-age=86400
 /site/banners.js
   Cache-Control: public, max-age=300
 # The manifest must always be fresh so a new build shows up immediately.

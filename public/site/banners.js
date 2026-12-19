@@ -3,7 +3,7 @@
  * Two printed-sign banners under the introduction to the paintings, in the look of the
  * show's signs (parchment, double rules, Playfair, the QR with the M seal in its centre):
  *   No. I   the Polaroid booth  -> genie.art/justin, with a flip-through of booth Polaroids
- *   No. II  the AR viewer       -> motu-ar.pages.dev
+ *   No. II  the AR viewer       -> motu-ar.pages.dev, with a 10-second sample of the viewer at work
  *
  * Loaded by the page's header code injection:
  *   <script src="https://motu-ar.pages.dev/site/banners.js" defer></script>
@@ -24,6 +24,7 @@
     '0125', '0130', '0132', '0134', '0135', 'motu',
   ];
   const FLIP_MS = 3600;
+  const DEMO_V = 'e3a5e247d8';   // version of /media/site/ar-demo.mp4 (first 10 of its sha256)
 
   const css = `
 @font-face{font-family:'MXB Playfair';font-style:normal;font-weight:400;font-display:swap;src:url(${BASE}fonts/playfair-display-latin-400-normal.woff2) format('woff2')}
@@ -75,14 +76,19 @@
 #mx input.mxb-range::-moz-range-track{height:5px;box-sizing:border-box;background:transparent;
   border-top:1.5px solid #2b1c12;border-bottom:.75px solid #2b1c12}
 #mx input.mxb-range::-moz-range-thumb{width:9px;height:9px;border-radius:50%;background:#2b1c12;border:2px solid #f3ede3;box-shadow:0 0 0 1px #2b1c12}
+#mx .mxb-demo{display:flex;flex-direction:column;align-items:center}
+#mx .mxb-phone{width:var(--pw,172px);padding:6px;border-radius:20px;background:#2b1c12;line-height:0;
+  box-shadow:0 1px 1px rgba(43,28,18,.2),0 8px 18px -8px rgba(43,28,18,.55)}
+#mx .mxb-phone video{display:block;width:100%;height:auto;aspect-ratio:480/640;border-radius:14px;background:#d8d3cb;object-fit:cover;margin:0}
 #mx .mxb-count{margin-top:6px;font-style:italic;font-size:14px;color:#4a3826;white-space:nowrap;font-variant-numeric:lining-nums}
+#mx .mxb-demo .mxb-cap2{white-space:normal;max-width:var(--pw,172px);text-align:center;text-wrap:balance;line-height:1.3;margin-top:10px}
 @container (max-width:560px){
   #mx .mxb-card{padding:36px 26px 32px}
   #mx .mxb-scan{display:none}
   #mx a.mxb-go{display:inline-block}
   #mx .mxb-stackwrap{--sw:min(220px,60vw)}
   #mx .mxb-title{font-size:23px}
-  #mx .mxb-viewer .mxb-body{display:none}
+  #mx .mxb-phone{--pw:min(230px,62vw)}
 }
 @media (prefers-reduced-motion:reduce){#mx .mxb-fly{transition:none}}`;
 
@@ -215,10 +221,31 @@
   function viewer() {
     const card = el('div', 'mxb-card mxb-viewer', head(['No. II', 'Augmented Reality'],
       'See the Paintings Come Alive', 'point at any painting · sound on'));
-    const body = el('div', 'mxb-body', scan(AR, 'qr-ar.svg', 'Open the AR viewer', 'motu-ar.pages.dev'));
+    const body = el('div', 'mxb-body');
+    // a 10-second sample: the viewer finds No. 108 (Justin's father in the pool with Jaxon) on a wall, the film plays over it,
+    // and the Film slider goes down so the painting shows through, then back up
+    const demo = el('div', 'mxb-demo');
+    const phone = el('div', 'mxb-phone');
+    const video = el('video');
+    Object.assign(video, { muted: true, loop: true, playsInline: true, preload: 'none',
+      poster: `${BASE}ar-demo.jpg`, width: 480, height: 640 });
+    video.setAttribute('muted', ''); video.setAttribute('playsinline', '');
+    video.setAttribute('aria-label', 'Sample: the AR viewer playing the film of No. 108, Being Present Is the Best Medicine, over the painting, with the Film slider turned down and up');
+    video.src = new URL(`../media/site/ar-demo.mp4?v=${DEMO_V}`, BASE).href;
+    phone.appendChild(video);
+    demo.append(phone, el('p', 'mxb-count mxb-cap2', 'No. 108 · Being Present Is the Best Medicine'));
+    body.appendChild(demo);
+    body.insertAdjacentHTML('beforeend', scan(AR, 'qr-ar.svg', 'Open the AR viewer', 'motu-ar.pages.dev'));
     card.appendChild(body);
     card.insertAdjacentHTML('beforeend',
       `<a class="mxb-go" href="${AR}" target="_blank" rel="noopener">Open the AR viewer &rarr;</a>`);
+    // plays only while it is on screen (and not at all for people who ask for less motion)
+    const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const play = (on) => { if (on && !still) { const p = video.play(); if (p) p.catch(() => {}); } else video.pause(); };
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver((es) => play(es.some((e) => e.isIntersecting)), { threshold: 0.2 }).observe(video);
+    } else play(true);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) video.pause(); });
     return card;
   }
 

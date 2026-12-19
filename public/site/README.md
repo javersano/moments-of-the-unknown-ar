@@ -4,7 +4,10 @@ Two printed-sign banners shown under the introduction to the paintings on
 https://www.justinaversano.com/moments-of-the-unknown, in the look of the show's signs:
 
 - **No. I · The Polaroid Booth** links to https://genie.art/justin and flips through Polaroids from the booth.
-- **No. II · Augmented Reality** links to this viewer, https://motu-ar.pages.dev.
+- **No. II · Augmented Reality** links to this viewer, https://motu-ar.pages.dev, and plays a 10-second sample of it:
+  No. 108, Justin's father in the pool, coming alive (`../media/site/ar-demo.mp4`, poster `ar-demo.jpg`; made by
+  `pipeline/site/ar-demo.py`). The video sits under
+  `/media/` so it gets the byte-range support iPhones need.
 
 The page loads them with one line in its header code injection:
 
