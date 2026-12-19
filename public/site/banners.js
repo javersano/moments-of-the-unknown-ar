@@ -16,7 +16,8 @@
   const BASE = new URL('.', (me && me.src) || 'https://motu-ar.pages.dev/site/').href;
   const BOOTH = 'https://genie.art/justin';
   const AR = 'https://motu-ar.pages.dev';
-  // Booth Polaroids, in the order they show: a few favourites first, then the rest by number.
+  // Booth Polaroids, in the order they run: a few favourites first, then the rest by number.
+  // Each page load opens the stack on a random one of them.
   const POLAROIDS = [
     '0034', '0032', '0077', '0004', '0066', '0051',
     '0001', '0003', '0038', '0048', '0049', '0055', '0065', '0070', '0072', '0075', '0102',
@@ -201,7 +202,7 @@
       if (seen && !over && !down && !document.hidden && Date.now() - hold > FLIP_MS * 2) next();
     }, FLIP_MS);
 
-    show(0);
+    show(Math.floor(Math.random() * n));   // a different Polaroid on top each time the page loads
     wrap.append(stack, range, count);
     body.appendChild(wrap);
     body.insertAdjacentHTML('beforeend', scan(BOOTH, 'qr-booth.svg', 'Open the Polaroid booth', 'genie.art/justin'));

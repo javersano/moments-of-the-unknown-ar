@@ -15,7 +15,7 @@ The page loads them with one line in its header code injection:
 | File | What it is |
 | --- | --- |
 | `banners.js` | Builds both banners and places them before the floor navigation. Styles are inside it. |
-| `polaroids/` | Booth Polaroids, 480 × 570 webp. The stack opens on a few favourites, then the rest by number. Visitors flip it with a tap, skim it by moving the mouse across it, or use the slider under it. |
+| `polaroids/` | Booth Polaroids, 480 × 570 webp. Each page load opens the stack on a random one; they run a few favourites first, then the rest by number. Visitors flip it with a tap, skim it by moving the mouse across it, or use the slider under it. |
 | `qr-booth.svg`, `qr-ar.svg` | The QR codes from the printed signs, with the M seal in the centre. |
 | `fonts/` | Playfair Display and Playfair Display SC (SIL Open Font License, `OFL.txt`). |
 
