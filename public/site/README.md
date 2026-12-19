@@ -15,12 +15,12 @@ The page loads them with one line in its header code injection:
 | File | What it is |
 | --- | --- |
 | `banners.js` | Builds both banners and places them before the floor navigation. Styles are inside it. |
+| `polaroids/` | Booth Polaroids, 480 × 570 webp. The stack opens on a few favourites, then the rest by number. Visitors flip it with a tap, skim it by moving the mouse across it, or use the slider under it. |
 | `qr-booth.svg`, `qr-ar.svg` | The QR codes from the printed signs, with the M seal in the centre. |
-| `polaroids/NNNN.webp` | Booth Polaroids, 480 px wide. |
 | `fonts/` | Playfair Display and Playfair Display SC (SIL Open Font License, `OFL.txt`). |
 
-To show another Polaroid, save it as `polaroids/NNNN.webp` (480 px wide) and add `'NNNN'` to
-`POLAROIDS` at the top of `banners.js`. On phones the QR codes are hidden and each banner shows a
+To show another Polaroid, save it as `polaroids/NNNN.webp` (480 × 570) and add `'NNNN'` to
+`POLAROIDS` at the top of `banners.js`, where it should appear in the order. On phones the QR codes are hidden and each banner shows a
 button instead, since a phone cannot scan its own screen.
 
 The Polaroids and the QR artwork are © Justin Aversano, all rights reserved, like the rest of

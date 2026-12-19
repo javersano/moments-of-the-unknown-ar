@@ -9,14 +9,19 @@
  *   <script src="https://motu-ar.pages.dev/site/banners.js" defer></script>
  * Everything it uses sits next to it in /site/ (fonts, QR codes, Polaroids), so the
  * page needs nothing else. To show more Polaroids, add a 480px-wide webp to
- * /site/polaroids/ and its number to POLAROIDS below.
+ * /site/polaroids/ and its name to POLAROIDS below.
  */
 (() => {
   const me = document.currentScript;
   const BASE = new URL('.', (me && me.src) || 'https://motu-ar.pages.dev/site/').href;
   const BOOTH = 'https://genie.art/justin';
   const AR = 'https://motu-ar.pages.dev';
-  const POLAROIDS = ['0125', '0130', '0132', '0134', '0135'];
+  // Booth Polaroids, in the order they show: a few favourites first, then the rest by number.
+  const POLAROIDS = [
+    '0034', '0032', '0077', '0004', '0066', '0051',
+    '0001', '0003', '0038', '0048', '0049', '0055', '0065', '0070', '0072', '0075', '0102',
+    '0125', '0130', '0132', '0134', '0135', 'motu',
+  ];
   const FLIP_MS = 3600;
 
   const css = `
@@ -51,23 +56,34 @@
 #mx a.mxb-url:hover{border-bottom-color:#2b1c12}
 #mx a.mxb-go{display:none;margin-top:22px;padding:11px 22px 10px;font-family:'MXB Playfair SC',Georgia,serif;font-size:15px;
   letter-spacing:.14em;color:#2b1c12;text-decoration:none;border:3px double #2b1c12;background:transparent}
-#mx .mxb-stackwrap{display:flex;flex-direction:column;align-items:center}
-#mx .mxb-stack{position:relative;width:156px;aspect-ratio:480/570;cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent}
+#mx .mxb-stackwrap{--sw:156px;width:var(--sw);display:flex;flex-direction:column;align-items:center}
+#mx .mxb-stack{position:relative;width:var(--sw);aspect-ratio:480/570;cursor:pointer;outline:none;touch-action:pan-y;
+  -webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 #mx .mxb-stack:focus-visible{outline:1px dashed #2b1c12;outline-offset:8px}
-#mx .mxb-pol{position:absolute;inset:0;width:100%;height:100%;margin:0;border:0;display:block;
-  box-shadow:0 1px 1px rgba(43,28,18,.18),0 6px 14px -6px rgba(43,28,18,.5);
-  transition:transform .55s cubic-bezier(.2,.7,.2,1),opacity .55s ease;will-change:transform}
-#mx .mxb-pol.out{transform:translate(70%,-6%) rotate(11deg)!important;opacity:0!important}
-#mx .mxb-hint{margin-top:18px;font-style:italic;font-size:14px;color:#4a3826;white-space:nowrap}
+#mx .mxb-pol{position:absolute;inset:0;width:100%;height:100%;margin:0;border:0;display:block;background:#efe8dc;
+  box-shadow:0 1px 1px rgba(43,28,18,.18),0 6px 14px -6px rgba(43,28,18,.5);pointer-events:none;-webkit-user-drag:none}
+#mx .mxb-fly{display:none;transition:transform .55s cubic-bezier(.2,.7,.2,1),opacity .55s ease}
+#mx .mxb-fly.out{transform:translate(70%,-6%) rotate(11deg)!important;opacity:0}
+#mx input.mxb-range{-webkit-appearance:none;appearance:none;display:block;width:var(--sw);height:20px;margin:18px 0 0;padding:0;
+  background:transparent;border:0;cursor:pointer;accent-color:#2b1c12}
+#mx input.mxb-range:focus-visible{outline:1px dashed #2b1c12;outline-offset:4px}
+#mx input.mxb-range::-webkit-slider-runnable-track{height:5px;box-sizing:border-box;background:transparent;
+  border-top:1.5px solid #2b1c12;border-bottom:.75px solid #2b1c12}
+#mx input.mxb-range::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;margin-top:-5.5px;border-radius:50%;
+  background:#2b1c12;border:2px solid #f3ede3;box-shadow:0 0 0 1px #2b1c12}
+#mx input.mxb-range::-moz-range-track{height:5px;box-sizing:border-box;background:transparent;
+  border-top:1.5px solid #2b1c12;border-bottom:.75px solid #2b1c12}
+#mx input.mxb-range::-moz-range-thumb{width:9px;height:9px;border-radius:50%;background:#2b1c12;border:2px solid #f3ede3;box-shadow:0 0 0 1px #2b1c12}
+#mx .mxb-count{margin-top:6px;font-style:italic;font-size:14px;color:#4a3826;white-space:nowrap;font-variant-numeric:lining-nums}
 @container (max-width:560px){
   #mx .mxb-card{padding:36px 26px 32px}
   #mx .mxb-scan{display:none}
   #mx a.mxb-go{display:inline-block}
-  #mx .mxb-stack{width:min(220px,60vw)}
+  #mx .mxb-stackwrap{--sw:min(220px,60vw)}
   #mx .mxb-title{font-size:23px}
   #mx .mxb-viewer .mxb-body{display:none}
 }
-@media (prefers-reduced-motion:reduce){#mx .mxb-pol{transition:none}}`;
+@media (prefers-reduced-motion:reduce){#mx .mxb-fly{transition:none}}`;
 
   function el(tag, cls, html) {
     const e = document.createElement(tag);
@@ -96,55 +112,97 @@
     const stack = el('div', 'mxb-stack');
     stack.setAttribute('role', 'button');
     stack.tabIndex = 0;
-    const hint = el('p', 'mxb-hint', 'tap to flip through');
-    const tilt = [-2.5, 3, -4.5, 1.5, -1];
-    const cards = POLAROIDS.map((n) => {
+    const n = POLAROIDS.length;
+    const at = (i) => ((i % n) + n) % n;
+    const url = (i) => `${BASE}polaroids/${POLAROIDS[at(i)]}.webp`;
+    const name = (i) => (/^\d+$/.test(POLAROIDS[at(i)]) ? `No. ${POLAROIDS[at(i)]}` : '');
+    // three cards make the stack: the one on top and two showing behind it
+    const tilt = [-2.5, 3, -4.5];
+    const slots = tilt.map((deg, k) => {
       const img = el('img', 'mxb-pol');
-      img.src = `${BASE}polaroids/${n}.webp`;
-      img.alt = `Booth Polaroid No. ${n}, Moments of the Unknown`;
-      img.width = 480; img.height = 570; img.decoding = 'async'; img.loading = 'lazy';
-      stack.appendChild(img);
+      img.width = 480; img.height = 570; img.decoding = 'async'; img.alt = '';
+      img.style.zIndex = String(3 - k);
+      img.style.transform = `translate(${k * 3}px, ${k * 2}px) rotate(${deg}deg)`;
       return img;
     });
-    let order = cards.slice(), busy = false, hold = 0, seen = false, over = false;
-    const lay = () => order.forEach((img, k) => {
-      img.style.zIndex = String(order.length - k);
-      img.style.transform = `translate(${k * 3}px, ${k * 2}px) rotate(${tilt[k % tilt.length]}deg)`;
-      img.style.opacity = k < 3 ? '1' : '0';
-    });
-    const label = () => stack.setAttribute('aria-label',
-      `Polaroid No. ${POLAROIDS[cards.indexOf(order[0])]} from the booth. Activate to see the next one.`);
-    const flip = () => {
+    const flyer = el('img', 'mxb-pol mxb-fly');
+    flyer.alt = ''; flyer.style.zIndex = '4'; flyer.style.transform = slots[0].style.transform;
+    stack.append(...slots.slice().reverse(), flyer);
+    const range = el('input', 'mxb-range');
+    Object.assign(range, { type: 'range', min: 0, max: n - 1, step: 1, value: 0 });
+    range.setAttribute('aria-label', `Booth Polaroids, ${n} in all`);
+    const count = el('p', 'mxb-count');
+    let cur = 0, busy = false, hold = 0, seen = false, over = false, loadedAll = false;
+
+    function show(i) {
+      cur = at(i);
+      slots.forEach((img, k) => { const u = url(cur + k); if (img.getAttribute('src') !== u) img.src = u; });
+      const no = name(cur);
+      slots[0].alt = `Booth Polaroid${no ? ' ' + no : ''}, Moments of the Unknown`;
+      range.value = String(cur);
+      count.textContent = `${no ? no + ' · ' : ''}${cur + 1} of ${n}`;
+      stack.setAttribute('aria-label', `Polaroid${no ? ' ' + no : ''} from the booth, ${cur + 1} of ${n}. Press to see the next one.`);
+      new Image().src = url(cur + 3);
+    }
+    function next() {                       // the top Polaroid flies off and the next one is underneath
       if (busy) return;
       busy = true;
-      const top = order[0];
-      top.classList.add('out');
-      setTimeout(() => {
-        order = order.slice(1).concat(top);
-        top.style.transition = 'none';
-        top.classList.remove('out');
-        lay(); label();
-        void top.offsetWidth;
-        top.style.transition = '';
-        busy = false;
-      }, 560);
-    };
-    lay(); label();
-    stack.addEventListener('click', () => { flip(); hold = Date.now(); });
-    stack.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); hold = Date.now(); }
+      flyer.src = slots[0].src;
+      flyer.style.display = 'block';
+      void flyer.offsetWidth;
+      flyer.classList.add('out');
+      show(cur + 1);
+      setTimeout(() => { flyer.style.display = 'none'; flyer.classList.remove('out'); busy = false; }, 560);
+    }
+    function loadAll() {                     // once someone is looking, fetch the rest so skimming is smooth
+      if (loadedAll) return;
+      loadedAll = true;
+      POLAROIDS.forEach((_, i) => { new Image().src = url(i); });
+    }
+    const touched = () => { hold = Date.now(); loadAll(); };
+
+    // skim: moving the mouse across the stack runs through all of them
+    let down = null;
+    stack.addEventListener('pointermove', (e) => {
+      const r = stack.getBoundingClientRect();
+      if (e.pointerType === 'mouse' && !down) {
+        const i = Math.min(n - 1, Math.max(0, Math.floor(((e.clientX - r.left) / r.width) * n)));
+        if (i !== cur && !busy) show(i);
+        touched();
+      } else if (down) {                     // a finger dragging sideways does the same
+        const steps = Math.round((down.x - e.clientX) / 14);
+        if (Math.abs(down.x - e.clientX) > 6) down.moved = true;
+        if (down.moved && at(down.i + steps) !== cur) show(down.i + steps);
+        touched();
+      }
     });
-    // turns on its own while it is on screen; a tap or hover holds it for a while
-    stack.addEventListener('pointerenter', () => { over = true; });
+    stack.addEventListener('pointerdown', (e) => {
+      down = { x: e.clientX, i: cur, moved: false };
+      if (e.pointerType !== 'mouse') stack.setPointerCapture(e.pointerId);
+    });
+    const up = () => { if (down && !down.moved) next(); down = null; touched(); };
+    stack.addEventListener('pointerup', up);
+    stack.addEventListener('pointercancel', () => { down = null; });
+    stack.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight') { e.preventDefault(); next(); touched(); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); show(cur - 1); touched(); }
+    });
+    range.addEventListener('input', () => { show(Number(range.value)); touched(); });
+    stack.addEventListener('pointerenter', () => { over = true; loadAll(); });
     stack.addEventListener('pointerleave', () => { over = false; });
+
+    // turns on its own while it is on screen; any touch holds it for a while
     if ('IntersectionObserver' in window) {
-      new IntersectionObserver((es) => { seen = es.some((e) => e.isIntersecting); }).observe(stack);
+      new IntersectionObserver((es) => { seen = es.some((e) => e.isIntersecting); if (seen) setTimeout(loadAll, 2500); })
+        .observe(stack);
     } else seen = true;
     const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (!still) setInterval(() => {
-      if (seen && !over && !document.hidden && Date.now() - hold > FLIP_MS * 2) flip();
+      if (seen && !over && !down && !document.hidden && Date.now() - hold > FLIP_MS * 2) next();
     }, FLIP_MS);
-    wrap.append(stack, hint);
+
+    show(0);
+    wrap.append(stack, range, count);
     body.appendChild(wrap);
     body.insertAdjacentHTML('beforeend', scan(BOOTH, 'qr-booth.svg', 'Open the Polaroid booth', 'genie.art/justin'));
     card.appendChild(body);
