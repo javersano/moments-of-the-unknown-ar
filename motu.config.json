@@ -22,5 +22,10 @@
       "file": "content/layers/layers.json"
     }
   ],
-  "engine": {}
+  "engine": {},
+  "site": {
+    "page": "https://www.justinaversano.com/moments-of-the-unknown",
+    "anchor": "#no-{n}",
+    "numbers": "pipeline/site-numbers.json"
+  }
 }

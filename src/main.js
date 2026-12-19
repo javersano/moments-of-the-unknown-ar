@@ -226,7 +226,7 @@ function onUpdate({ index: i, corners: q, markerSize }) {
     fitTexture(material.map, art, el, planeAspect);
     material.needsUpdate = true;
     $('caption').textContent = art.label || '';
-    $('title').textContent = art.title || '';
+    setTitle($('title'), art, art.title || '');
     log('found', art.id);
   }
   if (!showing) {
@@ -246,11 +246,22 @@ function poetPanel() {
   document.body.classList.toggle('poet-open', open);
   document.body.classList.toggle('poet-min', open && poetMin);
 }
+/** The title, linked to the painting's page on the artist's website when there is one. */
+function setTitle(el, art, text) {
+  el.textContent = '';
+  if (!art.url) { el.textContent = text; return; }
+  const a = document.createElement('a');
+  a.href = art.url; a.target = '_blank'; a.rel = 'noopener';
+  a.className = 'site-link'; a.textContent = text;
+  a.setAttribute('aria-label', `${text}, on justinaversano.com`);
+  el.append(a);
+}
 function listenTo(art) {
   if (poetArt !== art) {
     poetArt = art;
     $('diary-caption').textContent = art.label || '';
-    $('diary-title').textContent = $('bar-title').textContent = art.title || art.label || '';
+    setTitle($('diary-title'), art, art.title || art.label || '');
+    $('bar-title').textContent = art.title || art.label || '';
     $('bar-caption').textContent = art.label || '';
     $('diary-body').textContent = art.diary || '';
     $('diary-body').scrollTop = 0;

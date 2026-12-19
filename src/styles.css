@@ -76,6 +76,11 @@ body.running:not(.searching):not(.poet-open) #card { display: flex; }
 #card .frame { inset: 6px; }
 #caption, #title, #card .double-rule, .slider, .buttons { position: relative; }
 #title, #diary-title { font-weight: 400; font-size: 29px; line-height: 1.08; text-wrap: balance; }
+/* the title opens the painting on justinaversano.com */
+.site-link { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px;
+  text-decoration-color: var(--rule); -webkit-tap-highlight-color: transparent; }
+.site-link::after { content: '\2197'; display: inline-block; text-decoration: none; font-size: .5em; vertical-align: .62em; margin-left: .22em; opacity: .7; }
+.site-link:active { color: var(--oxblood); }
 .slider { width: 100%; display: flex; align-items: center; gap: 12px; }
 .slider label { font-size: 13px; }
 #opacity { flex: 1; min-width: 0; height: 28px; accent-color: var(--ink); background: transparent; }

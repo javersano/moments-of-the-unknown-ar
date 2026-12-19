@@ -19,6 +19,7 @@ import sharp from 'sharp';
 import { readTargetPoints, buildIndex } from './build-index.mjs';
 import { serializeIndex } from '../src/ar/recognizer.js';
 import { densifyMind, TRACK_OCC_DIV } from './lib/track-extract.mjs';
+import { siteUrl } from './site-links.mjs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const arg = (k, d) => (process.argv.find((a) => a.startsWith(`--${k}=`)) || `=${d}`).split('=').slice(1).join('=');
@@ -206,6 +207,8 @@ const entries = artworks.map((a) => {
   if (a.audio) e.audio = remote(publish(a.audio, `audio/${path.basename(a.audio)}`));
   if (a.diary) e.diary = a.diary;
   if (a.fit) e.fit = a.fit;
+  const url = siteUrl(e); // the painting's page on the artist's website
+  if (url) e.url = url;
   return e;
 });
 const manifest = {
