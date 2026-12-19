@@ -1,9 +1,9 @@
 {
  "title": "MOTU — Moments of the Unknown",
  "volume": 0.5,
- "built": "2026-12-11T17:19:38.037Z",
- "index": "index.bin.gz?v=a58acafcbe",
- "indexRaw": "index.bin?v=a58acafcbe",
+ "built": "2026-12-19T16:33:37.509Z",
+ "index": "index.bin.gz?v=8f941d6050",
+ "indexRaw": "index.bin?v=8f941d6050",
  "engine": {},
  "artworks": [
   {
@@ -4564,6 +4564,22 @@
     "zoom": 1.2245,
     "dx": 0.0297,
     "dy": -0.05
+   }
+  },
+  {
+   "id": "bonus-print-125",
+   "collection": "bonus",
+   "label": "From the Prints",
+   "target": "targets/bonus-print-125.mind?v=4bb9186b61",
+   "video": "media/125.mp4?v=fcf65b9ba6",
+   "title": "The Signal Through the Noise",
+   "audio": "audio/125.m4a?v=5b7fc8f1a6",
+   "diary": "In our world of senses catered by dreams, decisions, and distractions. We always have a choice to taste our future. To reach the light of truth, or fall prey to the shadows of illusion. Listen to the call from within. Trust it; And look for the signal through the noise. Blessed are we by the fragrances flowering and fractaling into eternity.",
+   "fit": {
+    "mode": "cover",
+    "zoom": 1.3006,
+    "dx": 0.0745,
+    "dy": -0.0215
    }
   },
   {
