@@ -46,7 +46,7 @@ Run everything from the repo root.
    the local preview cannot show that. If this workspace can't reach pages.dev, use a browser.
 7. Say what you ran, what it showed, and what nobody has checked. A fake camera is not an iPhone in a gallery:
    ask Justin to open the private copy on his phone and point it at one real painting, sound on, before merging.
-8. After merging, open https://motu-ar.pages.dev and check that it starts and its `manifest.json` has the new
-   `built` time. If something is wrong, revert the merge first and find out why second.
+8. After merging, open https://motu-ar.pages.dev and check that it starts and serves your change: the
+   `assets/index-*.js` name changes with the code, `built` in `manifest.json` with the artworks. If something is wrong, revert the merge first and find out why second.
 
 `public/site` is also loaded by justinaversano.com. If you touch it, check that page too.
